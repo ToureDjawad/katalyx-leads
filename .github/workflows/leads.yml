@@ -1,11 +1,13 @@
-# Génère 10 nouveaux leads chaque lundi à 7 h (heure de Paris) et les publie comme artefact.
+# Génère 10 nouveaux leads et les publie comme artefact.
+# Lancement manuel (onglet Actions). Pour un lancement chaque lundi à 7 h (heure de Paris), décommenter
+# le bloc schedule une fois les secrets configurés, sinon l'exécution tourne en mode dégradé.
 # Secrets à créer dans Settings > Secrets and variables > Actions :
 # ANTHROPIC_API_KEY, FRANCE_TRAVAIL_CLIENT_ID, FRANCE_TRAVAIL_CLIENT_SECRET, DROPCONTACT_API_KEY (optionnel).
 name: Leads hebdomadaires
 
 on:
-  schedule:
-    - cron: "0 6 * * 1"
+  # schedule:
+  #   - cron: "0 6 * * 1"
   workflow_dispatch:
 
 permissions:

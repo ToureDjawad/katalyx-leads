@@ -79,7 +79,7 @@ Chaque ligne du fichier donne au commercial :
 ## 8. Relance et industrialisation
 
 - `python -m leadgen` produit 10 nouveaux leads. L'historique garantit qu'aucune entreprise n'est livrée deux fois.
-- Il est planifiable chaque lundi avec cron ou GitHub Actions. Le coût est d'environ 2 à 4 $ de Claude par exécution, plus les crédits d'enrichissement de contacts.
+- Il est planifiable chaque lundi avec cron ou GitHub Actions. Le workflow fourni se lance à la main ; la planification hebdomadaire est à réactiver une fois les clés configurées dans les secrets du dépôt, pour éviter des exécutions en mode dégradé. Le coût est d'environ 2 à 4 $ de Claude par exécution, plus les crédits d'enrichissement de contacts.
 - Tout est réglable dans `config.toml` (mots-clés, secteurs, région, fraîcheur), et les prompts sont des fichiers texte modifiables par l'équipe commerciale.
 - Sans clé Claude, un mode dégradé par règles tourne quand même, et il est signalé dans chaque ligne exportée.
 
@@ -155,4 +155,4 @@ En régime de croisière, une relance prend 3 à 8 minutes de calcul, plus envir
 - Le dirigeant officiel n'est pas toujours la bonne personne à appeler dans une ETI ou une filiale de groupe (Fives Nordon, Hifi Filter). La colonne `fonction_a_appeler` le précise.
 - La presse ne donne souvent qu'un titre et un extrait. Claude qualifie avec prudence et le niveau de confiance le signale.
 - Le rapprochement par nom peut rater une entreprise à l'enseigne différente de sa raison sociale. Le système préfère alors l'abandonner plutôt que de livrer la mauvaise entreprise.
-- Les coordonnées directes dépendent d'un enrichisseur payant. Sans lui, le lead contient le nom du dirigeant, le standard de l'entreprise, la fiche officielle et un lien de recherche LinkedIn. Pour un lead de cette livraison (Fives Nordon), aucun numéro public n'a été trouvé : il faut passer par le standard du groupe Fives.
+- Les coordonnées directes dépendent d'un enrichisseur payant. Sans lui, le lead contient le nom du dirigeant, le standard de l'entreprise, la fiche officielle et un lien de recherche LinkedIn. Les 10 leads de cette livraison ont tous un standard vérifié, mais aucun n'a de ligne directe du décideur.
