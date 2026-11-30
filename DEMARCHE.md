@@ -47,6 +47,23 @@ Pourquoi ces sources plutôt que du scraping de LinkedIn ou de Welcome to the Ju
 5. **Qualification par Claude.** Pour chaque entreprise, Claude reçoit sa fiche légale et ses signaux. Il rend une évaluation **structurée et validée par schéma** : éligibilité, température, score sur 100, signal clé, justification, agents Katalyx à proposer, fonction à appeler, accroche d'appel, trois questions de découverte et niveau de confiance.
 6. **Décideur et export.** Le nom du dirigeant vient du registre officiel. L'e-mail et le téléphone professionnels viennent de Dropcontact ou de Lusha si une clé est fournie. Les 10 meilleurs leads sont exportés en CSV, en JSON et en fiches d'appel, puis mémorisés pour ne jamais être relivrés.
 
+### Architecture technique : outils, modèles, prompts, automatisation
+
+| Brique | Choix | Rôle |
+|---|---|---|
+| Langage | Python 3.11+, environ 1 200 lignes, 14 tests hors ligne (pytest) | Pipeline complet, relançable par une seule commande |
+| Sources de signaux | API France Travail « Offres d'emploi v2 », API open data du BOAMP, Google Actualités (RSS), flux RSS de Maddyness, FrenchWeb, Gomet' et Made in Marseille | Détecter les besoins datés |
+| Registre | API Recherche d'entreprises (data.gouv.fr : INSEE et RNE) | SIREN, activité NAF, effectif, chiffre d'affaires, siège, dirigeants |
+| Modèle | Claude Opus 5.5 (Anthropic), sortie JSON validée par un schéma Pydantic, prompt système mis en cache | Extraction des articles (effort faible) et qualification (effort élevé) |
+| Prompt `prompts/extraction.md` | Lit les titres et extraits de presse par lots de 40 | Rattache chaque article à une entreprise française, son événement et sa ville ; écarte tendances, tribunes et entreprises dont le métier est l'IA |
+| Prompt `prompts/offre_katalyx.md` | Décrit l'offre, les six agents, le client idéal et les exclusions | Injecté dans le prompt de qualification |
+| Prompt `prompts/scoring.md` | Grille de qualification en 8 étapes | Éligibilité, température, score sur 100, cas d'usage, décideur, accroche, questions, confiance |
+| Enrichissement | Dropcontact ou Lusha (optionnels), sinon coordonnées vérifiées à la main | E-mail, téléphone, LinkedIn du décideur |
+| Réglages | `config.toml` | Mots-clés, fraîcheur, secteurs, tailles, départements, modèle, effort |
+| Mémoire | `data/historique.json` | Ne jamais relivrer une entreprise |
+| Automatisation | Workflow GitHub Actions (`.github/workflows/leads.yml`) : tests, exécution, export en artefact, mise à jour de l'historique | Relance planifiable chaque lundi |
+| Sorties | CSV (Excel), fiches d'appel Markdown, JSON | Prêt à appeler ou à importer dans un CRM |
+
 ## 6. La grille de qualification
 
 La température dépend du **signal le plus fort**, pas du volume de signaux.
