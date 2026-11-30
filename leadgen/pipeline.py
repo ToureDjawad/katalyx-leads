@@ -3,12 +3,13 @@
 from __future__ import annotations
 
 import logging
+import pickle
 from collections import Counter
 from datetime import date
 from pathlib import Path
 
 from .config import RACINE, Secrets
-from .enrichissement.contacts import trouver_contact
+from .enrichissement.contacts import charger_contacts_verifies, trouver_contact
 from .enrichissement.sirene import Sirene
 from .export import exporter
 from .filtres import raison_exclusion
@@ -16,6 +17,7 @@ from .historique import Historique
 from .http import nouvelle_session
 from .ia.client import ClientIA
 from .ia.extraction import extraire
+from .ia.relais import ClientRelais
 from .ia.scoring import evaluer_heuristique, evaluer_ia, pre_score
 from .modeles import Candidat, Signal
 from .sources import actualites, boamp, france_travail
@@ -66,22 +68,49 @@ def selectionner(evalues: list[Candidat], nombre: int, max_boamp: int) -> list[C
     return retenus
 
 
-def executer(config: dict, nombre: int | None = None, essai: bool = False, sans_ia: bool = False) -> dict:
+def _sans_panne(nom: str, fonction, *args) -> list:
+    """Une source en panne (clé refusée, API indisponible) ne doit pas bloquer les autres."""
+    try:
+        return fonction(*args)
+    except Exception as erreur:  # noqa: BLE001
+        log.error("Source %s indisponible, ignorée pour cette exécution : %s", nom, erreur)
+        return []
+
+
+def collecter(session, config: dict, secrets, cache: Path | None = None) -> tuple[list, list, list]:
+    """Collecte les signaux bruts. En mode relais, ils sont mis en cache pour la journée."""
+    if cache and cache.exists():
+        log.info("Signaux du jour relus depuis le cache %s", cache.name)
+        return pickle.loads(cache.read_bytes())
+    resultat = (_sans_panne("France Travail", france_travail.collecter, session, config, secrets),
+                _sans_panne("BOAMP", boamp.collecter, session, config),
+                _sans_panne("Actualités", actualites.collecter, session, config))
+    if cache:
+        cache.parent.mkdir(parents=True, exist_ok=True)
+        cache.write_bytes(pickle.dumps(resultat))
+    return resultat
+
+
+def executer(config: dict, nombre: int | None = None, essai: bool = False, sans_ia: bool = False,
+             relais: bool = False) -> dict:
     general = config["general"]
     nombre = nombre or general["nombre_leads"]
     secrets = Secrets.depuis_env()
     session = nouvelle_session()
     aujourdhui = date.today()
-    ia = None if sans_ia or not secrets.anthropic else ClientIA(secrets.anthropic, config["ia"]["modele"])
+    dossier_relais = RACINE / "data" / "relais"
+    if relais:
+        ia = ClientRelais(dossier_relais)
+    else:
+        ia = None if sans_ia or not secrets.anthropic else ClientIA(secrets.anthropic, config["ia"]["modele"])
     if not ia:
         log.warning("Scoring en mode dégradé (règles) : ajoutez ANTHROPIC_API_KEY pour la qualification par Claude.")
     historique = Historique(RACINE / general["fichier_historique"])
 
     # 1. Collecte des signaux
     log.info("Étape 1/6 : collecte des signaux")
-    offres = france_travail.collecter(session, config, secrets)
-    appels = boamp.collecter(session, config)
-    articles = actualites.collecter(session, config)
+    cache = dossier_relais / f"collecte_{aujourdhui.isoformat()}.pkl" if relais else None
+    offres, appels, articles = collecter(session, config, secrets, cache)
 
     # 2. Rattachement des articles à une entreprise
     log.info("Étape 2/6 : extraction des entreprises citées dans la presse")
@@ -122,9 +151,10 @@ def executer(config: dict, nombre: int | None = None, essai: bool = False, sans_
 
     # 6. Décideurs et export
     log.info("Étape 6/6 : décideurs et export de %d leads", len(leads))
+    contacts_verifies = charger_contacts_verifies(RACINE / "data" / "contacts_verifies.json")
     for c in leads:
         meta = next((s.meta for s in c.signaux if s.source == "boamp"), None)
-        c.contact = trouver_contact(session, secrets, c.entreprise, meta)
+        c.contact = trouver_contact(session, secrets, c.entreprise, meta, contacts_verifies)
         historique.ajouter(c.entreprise.siren, c.entreprise.nom, c.evaluation["temperature"])
 
     temperatures = Counter(c.evaluation["temperature"] for c in leads)
@@ -139,14 +169,21 @@ def executer(config: dict, nombre: int | None = None, essai: bool = False, sans_
         "chauds": temperatures.get("chaud", 0),
         "tièdes": temperatures.get("tiède", 0),
         "froids": temperatures.get("froid", 0),
-        "scoring": "Claude " + config["ia"]["modele"] if ia else "règles (mode dégradé)",
+        "scoring": ("Claude (mode relais, via Claude Code)" if relais else "Claude " + config["ia"]["modele"])
+                   if ia else "règles (mode dégradé)",
     }
+    attente = getattr(ia, "en_attente", 0)
+    if attente:
+        statistiques["requêtes Claude en attente"] = attente
+        essai = True  # résultat provisoire : rien n'est mémorisé tant que Claude n'a pas tout traité
+        log.warning("Mode relais : %d requêtes en attente dans %s. Faites-les traiter par Claude, puis relancez.",
+                    attente, dossier_relais / "demandes")
     chemins = exporter(leads, RACINE / general["dossier_sortie"], statistiques)
     if not essai:
         historique.enregistrer()
     if len(leads) < nombre:
         log.warning("Seulement %d leads trouvés sur %d demandés : élargissez les sources ou la fraîcheur.", len(leads), nombre)
-    if ia:
+    if isinstance(ia, ClientIA):
         log.info("Consommation Claude : %d jetons en entrée, %d en sortie", ia.jetons_entree, ia.jetons_sortie)
     return {"leads": leads, "fichiers": chemins, "statistiques": statistiques, "exclusions": dict(exclusions)}
 

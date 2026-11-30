@@ -69,9 +69,18 @@ requetes_google_news = [
   "PME industrielle \"carnet de commandes\" croissance when:30d",
   "ETI familiale acquisition rachète when:30d",
   "PME \"ChatGPT\" dirigeant gain de temps when:30d",
+  "Bouches-du-Rhône PME investit usine when:30d",
+  "Var Vaucluse entreprise industrielle investit when:30d",
+  "Occitanie PME industrielle lève millions when:30d",
+  "PME agroalimentaire investit nouvelle ligne when:30d",
+  "groupe BTP rachète entreprise région when:30d",
+  "transporteur logisticien rachète PME when:30d",
+  "PME \"intelligence artificielle\" devis automatiser when:30d",
 ]
 flux_rss = [
   "https://www.maddyness.com/feed/",
   "https://www.frenchweb.fr/feed",
+  "https://gomet.net/feed/",               # économie à Marseille et en Provence
+  "https://madeinmarseille.net/feed/",
 ]
-max_articles = 120
+max_articles = 200

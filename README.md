@@ -47,7 +47,12 @@ python -m leadgen                 # 10 nouveaux leads, enregistrés dans l'histo
 python -m leadgen --nombre 20     # un autre volume
 python -m leadgen --essai         # n'enregistre pas l'historique (pour tester)
 python -m leadgen --sans-ia       # force le mode dégradé, sans appel à Claude
+python -m leadgen --relais        # sans crédit API : les requêtes à Claude passent par data/relais/
 ```
+
+**Mode relais.** Sans crédit API, `--relais` écrit chaque requête (prompt système, message, schéma JSON) dans `data/relais/demandes/`. Claude y répond depuis une session Claude Code en déposant un JSON dans `data/relais/reponses/`. À la relance, les réponses sont validées avec le même schéma que l'API et le pipeline continue. Les signaux du jour sont mis en cache, donc chaque relance rejoue les mêmes requêtes.
+
+**Coordonnées vérifiées.** Des coordonnées relevées à la main peuvent être déposées dans `data/contacts_verifies.json`, indexées par SIREN (`prenom`, `nom`, `poste`, `email`, `telephone`, `linkedin`, `site_web`, `note`, `source`). Elles priment sur l'enrichissement automatique. Ce fichier est exclu de git.
 
 Une exécution dure de 3 à 8 minutes. Les leads déjà livrés sont mémorisés dans `data/historique.json` : la relance suivante en produit 10 **nouveaux**.
 
@@ -59,7 +64,7 @@ Dans `sortie/`, à chaque exécution :
 - `leads_<date>.md` : des fiches d'appel lisibles, avec l'entreprise, le décideur, le signal, l'accroche et les questions de découverte.
 - `leads_<date>.json` : les mêmes données, avec les statistiques de l'exécution.
 
-Principales colonnes : `temperature`, `score`, `confiance`, `entreprise`, `siren`, `decideur`, `fonction_a_appeler`, `email`, `telephone`, `linkedin`, `signal_cle`, `date_signal`, `url_signal`, `cas_usage`, `accroche_appel`, `questions_decouverte`, `justification`.
+Les premières colonnes suivent les champs demandés : `prenom`, `nom`, `poste`, `entreprise`, `site_web`, `secteur`, `taille`, `localisation`, `email`, `telephone`, `linkedin`, `signal_detecte`, `source_signal`, `url_signal`, `date_signal`, `temperature`, `justification_temperature`. Elles sont suivies des colonnes utiles à l'appel : `score`, `confiance`, `fonction_a_appeler`, `fiabilite_coordonnees`, `cas_usage`, `accroche_appel`, `questions_decouverte`, etc.
 
 ## Réglages
 

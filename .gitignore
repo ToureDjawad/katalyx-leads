@@ -6,3 +6,6 @@ __pycache__/
 sortie/*
 !sortie/.gitkeep
 data/cache/
+data/relais/
+# Coordonnées nominatives : jamais dans le dépôt (RGPD)
+data/contacts_verifies.json

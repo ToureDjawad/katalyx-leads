@@ -9,14 +9,20 @@ from pathlib import Path
 
 from .ia.scoring import LIBELLES_TRANCHES, type_effectif
 from .modeles import Candidat
+from .naf import secteur
 
+# Les 13 premières colonnes suivent l'ordre des champs demandés ; les suivantes servent à l'appel.
 COLONNES = [
-    "rang", "temperature", "score", "confiance", "entreprise", "siren", "code_naf", "effectif",
-    "chiffre_affaires", "ville", "departement", "decideur", "fonction_registre", "fonction_a_appeler",
-    "email", "telephone", "linkedin", "source_contact", "signal_cle", "date_signal", "source_signal",
-    "url_signal", "nb_signaux", "cas_usage", "accroche_appel", "questions_decouverte", "justification",
-    "site_web", "fiche_annuaire", "mode_scoring",
+    "prenom", "nom", "poste", "entreprise", "site_web", "secteur", "taille", "localisation",
+    "email", "telephone", "linkedin", "signal_detecte", "source_signal", "url_signal", "date_signal",
+    "temperature", "justification_temperature", "score", "confiance",
+    "rang", "siren", "code_naf", "chiffre_affaires", "fonction_a_appeler", "fiabilite_coordonnees",
+    "source_contact", "nb_signaux", "cas_usage", "accroche_appel", "questions_decouverte",
+    "fiche_annuaire", "mode_scoring",
 ]
+
+NOMS_SOURCES = {"france_travail": "France Travail (offre d'emploi)", "boamp": "BOAMP (appel d'offres public)",
+                "actualites": "Presse"}
 
 
 def _signal_principal(c: Candidat):
@@ -25,35 +31,39 @@ def _signal_principal(c: Candidat):
 
 def ligne(rang: int, c: Candidat) -> dict:
     e, ev, ct, s = c.entreprise, c.evaluation, c.contact, _signal_principal(c)
+    effectif = LIBELLES_TRANCHES.get(e.tranche_effectif or "")
+    taille = " · ".join(x for x in [f"{effectif} salariés" if effectif else "effectif non diffusé", e.categorie or ""] if x)
     return {
-        "rang": rang,
-        "temperature": ev["temperature"],
-        "score": ev["score"],
-        "confiance": ev["confiance"],
+        "prenom": ct.prenom if ct else "",
+        "nom": ct.nom if ct else "",
+        "poste": ct.fonction if ct else "",
         "entreprise": e.nom,
-        "siren": e.siren,
-        "code_naf": e.naf,
-        "effectif": LIBELLES_TRANCHES.get(e.tranche_effectif or "", "non diffusé"),
-        "chiffre_affaires": f"{e.chiffre_affaires:.0f}" if e.chiffre_affaires else "",
-        "ville": e.ville,
-        "departement": e.departement,
-        "decideur": ct.nom_complet if ct else "",
-        "fonction_registre": ct.fonction if ct else "",
-        "fonction_a_appeler": ev["decideur_cible"],
+        "site_web": e.site_web or "",
+        "secteur": secteur(e.naf) or (e.naf or ""),
+        "taille": taille,
+        "localisation": f"{e.ville} ({e.departement})" if e.ville else "",
         "email": (ct.email if ct else "") or "",
         "telephone": (ct.telephone if ct else "") or "",
         "linkedin": (ct.linkedin if ct else "") or "",
-        "source_contact": ct.source if ct else "",
-        "signal_cle": ev["signal_cle"],
-        "date_signal": s.date.isoformat() if s.date else "",
-        "source_signal": s.source,
+        "signal_detecte": ev["signal_cle"],
+        "source_signal": NOMS_SOURCES.get(s.source, s.source),
         "url_signal": s.url,
+        "date_signal": s.date.isoformat() if s.date else "",
+        "temperature": ev["temperature"],
+        "justification_temperature": ev["justification"],
+        "score": ev["score"],
+        "confiance": ev["confiance"],
+        "rang": rang,
+        "siren": e.siren,
+        "code_naf": e.naf,
+        "chiffre_affaires": f"{e.chiffre_affaires:.0f}" if e.chiffre_affaires else "",
+        "fonction_a_appeler": ev["decideur_cible"],
+        "fiabilite_coordonnees": ct.note if ct else "",
+        "source_contact": ct.source if ct else "",
         "nb_signaux": len(c.signaux),
         "cas_usage": ", ".join(ev["cas_usage"]),
         "accroche_appel": ev["accroche_appel"],
         "questions_decouverte": " | ".join(ev["questions_decouverte"]),
-        "justification": ev["justification"],
-        "site_web": e.site_web or "",
         "fiche_annuaire": e.lien_annuaire,
         "mode_scoring": ev.get("mode", ""),
     }
@@ -68,14 +78,16 @@ def fiche_markdown(rang: int, c: Candidat) -> str:
     )
     questions = "\n".join(f"  {i}. {q}" for i, q in enumerate(c.evaluation["questions_decouverte"], 1))
     contact = " · ".join(v for v in [d["email"], d["telephone"]] if v) or "à compléter (voir LinkedIn ou le standard)"
+    fiabilite = f" ({d['fiabilite_coordonnees']})" if d["fiabilite_coordonnees"] else ""
+    site = f" · [{d['site_web']}]({d['site_web']})" if d["site_web"] else ""
     return f"""## {rang}. {d['entreprise']} : {emoji} {d['temperature']} ({d['score']}/100, confiance {d['confiance']})
 
-- **Entreprise** : SIREN {d['siren']}, NAF {d['code_naf']}, {d['effectif']} salariés, {d['ville']} ({d['departement']}). [Fiche officielle]({d['fiche_annuaire']})
-- **Qui appeler** : {d['decideur'] or 'non identifié'} ({d['fonction_registre']}). Fonction visée : {d['fonction_a_appeler']}
-- **Coordonnées** : {contact}{f". [Recherche LinkedIn]({d['linkedin']})" if d['linkedin'] else ""}
-- **Signal clé** : {d['signal_cle']}
+- **Entreprise** : {d['secteur']}, {d['taille']}, {d['localisation']}. SIREN {d['siren']}{site} · [Fiche officielle]({d['fiche_annuaire']})
+- **Qui appeler** : {f"{d['prenom']} {d['nom']}".strip() or 'non identifié'} ({d['poste']}). Fonction visée : {d['fonction_a_appeler']}
+- **Coordonnées** : {contact}{fiabilite}{f". [LinkedIn]({d['linkedin']})" if d['linkedin'] else ""}
+- **Signal détecté** : {d['signal_detecte']} Source : {d['source_signal']}, [lien]({d['url_signal']})
 - **Offre à proposer** : {d['cas_usage']}
-- **Pourquoi** : {d['justification']}
+- **Pourquoi cette température** : {d['justification_temperature']}
 - **Accroche** : « {d['accroche_appel']} »
 - **Questions de découverte** :
 {questions}

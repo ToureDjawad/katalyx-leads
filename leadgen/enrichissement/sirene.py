@@ -37,7 +37,11 @@ def _vers_entreprise(r: dict) -> Entreprise:
         for d in r.get("dirigeants") or []
         if d.get("type_dirigeant") == "personne physique" and d.get("nom")
     ]
+    holding = next((d.get("siren") for d in r.get("dirigeants") or []
+                    if d.get("type_dirigeant") == "personne morale" and d.get("siren")
+                    and (d.get("qualite") or "").lower().startswith(("président", "gérant"))), None)
     return Entreprise(
+        holding_siren=holding,
         siren=r["siren"],
         nom=r.get("nom_complet") or r.get("nom_raison_sociale") or "",
         naf=r.get("activite_principale"),
@@ -80,12 +84,28 @@ class Sirene:
             log.warning("Recherche d'entreprises « %s » : %s", params.get("q"), erreur)
             return []
 
+    def completer_dirigeants(self, entreprise: Entreprise | None) -> Entreprise | None:
+        """Si le président est une holding, on remonte d'un niveau pour trouver la personne qui la dirige."""
+        if not entreprise or not entreprise.holding_siren or any(
+            "commissaire" not in d.qualite.lower() for d in entreprise.dirigeants
+        ):
+            return entreprise
+        resultats = self._requete({"q": entreprise.holding_siren, "per_page": 1})
+        if resultats and resultats[0]["siren"] == entreprise.holding_siren:
+            holding = _vers_entreprise(resultats[0])
+            entreprise.dirigeants = [
+                Dirigeant(d.prenoms, d.nom, f"{d.qualite} de {holding.nom} (présidente de {entreprise.nom})", d.annee_naissance)
+                for d in holding.dirigeants if "commissaire" not in d.qualite.lower()
+            ] + entreprise.dirigeants
+        return entreprise
+
     def par_siren(self, siren_ou_siret: str) -> Entreprise | None:
         siren = siren_ou_siret[:9]
         if siren in self.cache:
             return self.cache[siren]
         resultats = self._requete({"q": siren, "per_page": 1})
         entreprise = _vers_entreprise(resultats[0]) if resultats and resultats[0]["siren"] == siren else None
+        entreprise = self.completer_dirigeants(entreprise)
         self.cache[siren] = entreprise
         return entreprise
 
@@ -109,6 +129,7 @@ class Sirene:
             if score > meilleur_score:
                 meilleur, meilleur_score = r, score
         entreprise = _vers_entreprise(meilleur) if meilleur and meilleur_score >= SEUIL_SIMILARITE else None
+        entreprise = self.completer_dirigeants(entreprise)
         if not entreprise:
             log.debug("Aucun rapprochement fiable pour « %s » (%.2f)", nom, meilleur_score)
         self.cache[cle] = entreprise

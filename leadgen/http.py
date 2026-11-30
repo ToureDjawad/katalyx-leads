@@ -6,7 +6,7 @@ import requests
 from requests.adapters import HTTPAdapter
 from urllib3.util.retry import Retry
 
-USER_AGENT = "katalyx-leads/1.0 (+https://katalyx.fr)"
+USER_AGENT = "leadgen-b2b/1.0 (projet open source de veille B2B)"
 DELAI = (10, 60)  # connexion, lecture (secondes)
 
 

@@ -16,6 +16,8 @@ def main() -> int:
     parser.add_argument("--config", help="chemin d'un autre fichier de configuration")
     parser.add_argument("--essai", action="store_true", help="n'enregistre pas les leads dans l'historique")
     parser.add_argument("--sans-ia", action="store_true", help="force le scoring par règles, sans appel à Claude")
+    parser.add_argument("--relais", action="store_true",
+                        help="sans crédit API : les requêtes à Claude passent par data/relais (voir leadgen/ia/relais.py)")
     parser.add_argument("--verifier", action="store_true", help="affiche les clés configurées puis quitte")
     parser.add_argument("-v", "--verbeux", action="store_true")
     args = parser.parse_args()
@@ -30,7 +32,7 @@ def main() -> int:
             print(f"{'✓' if present else '✗'} {nom}")
         return 0
 
-    resultat = executer(config, nombre=args.nombre, essai=args.essai, sans_ia=args.sans_ia)
+    resultat = executer(config, nombre=args.nombre, essai=args.essai, sans_ia=args.sans_ia, relais=args.relais)
     print("\nRésultat :")
     for cle, valeur in resultat["statistiques"].items():
         print(f"  {cle} : {valeur}")

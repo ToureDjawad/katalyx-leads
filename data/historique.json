@@ -1,0 +1,52 @@
+{
+  "200043396": {
+    "nom": "CA MAUBEUGE VAL DE SAMBRE (CAMVS)",
+    "temperature": "chaud",
+    "livre_le": "2026-11-30"
+  },
+  "200052678": {
+    "nom": "COLLECTIVITE TERRITORIALE DE GUYANE",
+    "temperature": "chaud",
+    "livre_le": "2026-11-30"
+  },
+  "985154145": {
+    "nom": "RHONE ENERGIES FOS-SUR-MER SAS",
+    "temperature": "tiède",
+    "livre_le": "2026-11-30"
+  },
+  "328274410": {
+    "nom": "FREGATE AERO",
+    "temperature": "tiède",
+    "livre_le": "2026-11-30"
+  },
+  "390953545": {
+    "nom": "EURODIA INDUSTRIE (EURODIA)",
+    "temperature": "tiède",
+    "livre_le": "2026-11-30"
+  },
+  "397729591": {
+    "nom": "ALTHO",
+    "temperature": "tiède",
+    "livre_le": "2026-11-30"
+  },
+  "439330812": {
+    "nom": "TRA- C INDUSTRIE (TRAC-C INDUSTRIE)",
+    "temperature": "tiède",
+    "livre_le": "2026-11-30"
+  },
+  "823591243": {
+    "nom": "RECYF",
+    "temperature": "tiède",
+    "livre_le": "2026-11-30"
+  },
+  "433948031": {
+    "nom": "FIVES NORDON",
+    "temperature": "tiède",
+    "livre_le": "2026-11-30"
+  },
+  "352534887": {
+    "nom": "HIFI FILTER FRANCE (HIFI FILTER FRANCE JURAFILTRATION)",
+    "temperature": "tiède",
+    "livre_le": "2026-11-30"
+  }
+}

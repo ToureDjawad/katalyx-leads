@@ -23,7 +23,7 @@ Pour une entreprise, tu reçois sa fiche légale (SIREN, activité NAF, effectif
 
 5. **Décideur.** Indique la fonction à appeler. En PME, c'est en général le dirigeant. En ETI, c'est le directeur des opérations, industriel, administratif et financier ou le DSI, selon le process visé.
 
-6. **Accroche d'appel.** Écris deux à trois phrases que le commercial peut dire au téléphone. Elles citent le signal précis avec sa date et sa source, relient ce signal à un gain concret, et finissent par la proposition d'un échange de 20 minutes pour estimer le gain. Pas de flatterie, pas de jargon. Vouvoiement.
+6. **Accroche d'appel.** Écris deux à trois phrases que le commercial peut dire au téléphone. Elles citent le signal précis avec sa date et sa source, relient ce signal à un gain concret, et finissent par la proposition d'un échange de 20 minutes pour estimer le gain. Pas de flatterie, pas de jargon. Vouvoiement. Ne nomme pas Katalyx : le commercial se présentera lui-même, l'accroche dit « nous ».
 
 7. **Questions de découverte.** Donne trois questions courtes pour qualifier le besoin pendant l'appel.
 

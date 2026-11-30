@@ -112,5 +112,35 @@ def test_export(tmp_path):
     c.evaluation = evaluer_heuristique(c, AUJOURDHUI)
     chemins = exporter([c], tmp_path, {"leads livrés": 1})
     contenu = chemins["csv"].read_text(encoding="utf-8-sig")
-    assert contenu.startswith("rang;temperature;score") and "DURAND INDUSTRIES" in contenu
+    assert contenu.startswith("prenom;nom;poste;entreprise;site_web;secteur;taille;localisation") and "DURAND INDUSTRIES" in contenu
     assert "## 1. DURAND INDUSTRIES" in chemins["md"].read_text(encoding="utf-8")
+
+
+def test_relais_ecrit_puis_relit_la_reponse(tmp_path):
+    from pydantic import BaseModel
+
+    from leadgen.ia.relais import ClientRelais
+
+    class Reponse(BaseModel):
+        valeur: int
+
+    relais = ClientRelais(tmp_path)
+    assert relais.structurer("système", "question", Reponse) is None and relais.en_attente == 1
+    [demande] = [f for f in (tmp_path / "demandes").glob("reponse_*.json")]
+    (tmp_path / "reponses" / demande.name).write_text('{"valeur": 42}', encoding="utf-8")
+    assert ClientRelais(tmp_path).structurer("système", "question", Reponse).valeur == 42
+
+
+def test_contact_verifie_prioritaire():
+    from leadgen.enrichissement.contacts import trouver_contact
+    from leadgen.config import Secrets
+
+    secrets = Secrets(None, None, None, None, None)
+    verifies = {"123456789": {"prenom": "Marie", "nom": "Durand", "poste": "Directrice générale",
+                              "telephone": "04 00 00 00 00", "note": "standard"}}
+    c = trouver_contact(None, secrets, entreprise(), None, verifies)
+    assert (c.prenom, c.nom, c.fonction, c.telephone, c.note) == ("Marie", "Durand", "Directrice générale", "04 00 00 00 00", "standard")
+
+
+def test_commissaire_aux_comptes_jamais_decideur():
+    assert choisir_dirigeant([Dirigeant("SYLVIE", "MARTIN", "Commissaire aux comptes suppléant")]) is None

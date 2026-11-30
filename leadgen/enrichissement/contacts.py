@@ -11,8 +11,10 @@ sur ses coordonnées professionnelles, pour une offre liée à sa fonction, avec
 
 from __future__ import annotations
 
+import json
 import logging
 import time
+from pathlib import Path
 from urllib.parse import quote_plus
 
 import requests
@@ -43,6 +45,8 @@ def choisir_dirigeant(dirigeants: list[Dirigeant]) -> Dirigeant | None:
                 return i
         return len(PRIORITE_QUALITES)
 
+    # Un commissaire aux comptes est un contrôleur externe, jamais un décideur.
+    dirigeants = [d for d in dirigeants if "commissaire" not in (d.qualite or "").lower()]
     candidats = [d for d in dirigeants if rang(d) < len(PRIORITE_QUALITES)]
     return min(candidats, key=rang) if candidats else (dirigeants[0] if dirigeants else None)
 
@@ -110,7 +114,40 @@ class Lusha:
         }
 
 
-def trouver_contact(session: requests.Session, secrets, entreprise: Entreprise, signal_meta: dict | None = None) -> Contact | None:
+def charger_contacts_verifies(chemin: Path) -> dict[str, dict]:
+    """Coordonnées vérifiées à la main sur des sources publiques (site de l'entreprise, annuaires, LinkedIn),
+    indexées par SIREN. Elles priment sur l'enrichissement automatique. Ce fichier contient des données
+    personnelles : il est exclu du dépôt git."""
+    if not chemin.exists():
+        return {}
+    return json.loads(chemin.read_text(encoding="utf-8"))
+
+
+def appliquer_verification(contact: Contact | None, entreprise: Entreprise, verifie: dict) -> Contact:
+    if contact is None:
+        contact = Contact(nom_complet="", fonction="", source="")
+    if verifie.get("prenom") or verifie.get("nom"):
+        contact.prenom, contact.nom = verifie.get("prenom", ""), verifie.get("nom", "")
+        contact.nom_complet = f"{contact.prenom} {contact.nom}".strip()
+    contact.fonction = verifie.get("poste") or contact.fonction
+    for champ in ("email", "telephone", "linkedin"):
+        if verifie.get(champ):
+            setattr(contact, champ, verifie[champ])
+    if verifie.get("site_web"):
+        entreprise.site_web = verifie["site_web"]
+    contact.note = verifie.get("note", "")
+    contact.source = verifie.get("source") or f"{contact.source} + vérification manuelle".strip(" +")
+    return contact
+
+
+def trouver_contact(session: requests.Session, secrets, entreprise: Entreprise, signal_meta: dict | None = None,
+                    verifies: dict[str, dict] | None = None) -> Contact | None:
+    contact = _trouver_contact(session, secrets, entreprise, signal_meta)
+    verifie = (verifies or {}).get(entreprise.siren)
+    return appliquer_verification(contact, entreprise, verifie) if verifie else contact
+
+
+def _trouver_contact(session: requests.Session, secrets, entreprise: Entreprise, signal_meta: dict | None = None) -> Contact | None:
     dirigeant = choisir_dirigeant(entreprise.dirigeants)
     if not dirigeant:
         # Acheteur public (BOAMP) : le contact est celui de l'avis.
@@ -121,6 +158,8 @@ def trouver_contact(session: requests.Session, secrets, entreprise: Entreprise, 
 
     contact = Contact(
         nom_complet=dirigeant.nom_complet,
+        prenom=dirigeant.prenom,
+        nom=dirigeant.nom.title(),
         fonction=dirigeant.qualite,
         source="registre (RNE)",
         linkedin=lien_linkedin(dirigeant.nom_complet, entreprise.nom),

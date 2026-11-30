@@ -157,7 +157,7 @@ def evaluer_heuristique(candidat: Candidat, aujourdhui: date) -> dict:
                          "secteur, taille et localisation de l'entreprise.",
         "cas_usage": cas,
         "decideur_cible": "Dirigeant",
-        "accroche_appel": f"Bonjour, j'ai vu le {quand} : {principal.titre}. Chez Katalyx, nous construisons des agents IA "
+        "accroche_appel": f"Bonjour, j'ai vu le {quand} : {principal.titre}. Nous construisons des agents IA "
                           "qui font gagner des heures sur ce type de process. Auriez-vous 20 minutes pour estimer le gain ?",
         "questions_decouverte": [
             "Quels process répétitifs prennent le plus de temps à vos équipes ?",

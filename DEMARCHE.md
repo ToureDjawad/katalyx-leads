@@ -89,16 +89,70 @@ Pistes d'amélioration :
 - Relier le résultat des appels au score : un feedback « RDV obtenu / pas intéressé » pour recalibrer la grille.
 - Pousser les leads directement dans le CRM de Katalyx (HubSpot ou Pipedrive) au lieu d'un CSV.
 
-## 9. RGPD et conformité
+## 9. RGPD, CGU et confidentialité
 
 - La **base légale** est l'intérêt légitime (art. 6.1.f du RGPD), admis par la CNIL pour la prospection B2B. Les personnes sont contactées sur leurs coordonnées professionnelles, pour une offre en rapport avec leur fonction.
 - **Minimisation** : seuls le nom, la fonction et les coordonnées professionnelles sont gardés. Aucune donnée personnelle n'est extraite des offres d'emploi.
 - Les **sources** sont publiques et officielles (INSEE, RNE, BOAMP, France Travail). Les enrichisseurs choisis sont conformes RGPD ; Dropcontact, français, ne stocke pas de base de contacts.
 - **Information et opposition** : lors du premier contact, Katalyx indique la source des données et permet de s'opposer. L'historique sert aussi de liste d'exclusion.
+- **CGU** : aucune donnée n'est extraite de LinkedIn ni d'un site qui l'interdit. Les sources sont des API officielles, des flux RSS publics et des pages publiées par les entreprises elles-mêmes. Le lien LinkedIn fourni est un lien de recherche, à ouvrir à la main.
+- **Discrétion** : aucun prospect n'a été contacté pendant ce travail, et Katalyx n'est cité nulle part auprès de tiers. Le programme s'identifie aux API sous un nom neutre (`leadgen-b2b`), et les accroches disent « nous », sans nommer Katalyx.
+- **Données nominatives hors du dépôt** : les coordonnées vérifiées (`data/contacts_verifies.json`) et les fichiers de leads (`sortie/`) sont exclus de git. Le dépôt public ne contient aucune donnée personnelle.
 
-## 10. Limites connues
+## 10. La livraison du 30 novembre 2026
 
-- Les offres d'emploi sont la source la plus chaude. Sans clé France Travail, les leads reposent sur la presse et le BOAMP, et sont surtout tièdes.
+Les 10 leads livrés sont dans `sortie/leads_2026-11-30_13h34.*` (CSV, fiches d'appel, JSON), joints à l'e-mail.
+
+| Étape | Volume |
+|---|---|
+| Articles de presse collectés (Google Actualités, Maddyness, FrenchWeb, Gomet', Made in Marseille) | 164 |
+| Appels d'offres BOAMP ouverts sur l'IA ou l'automatisation | 2 |
+| Articles rattachés à une entreprise française cible | 32 |
+| Entreprises identifiées au registre | 29 |
+| Entreprises qualifiées par Claude | 20 |
+| Écartées par Claude (homonymes, grands groupes, fonds, éditeurs de logiciels) | 8 |
+| **Leads livrés** | **10 : 2 chauds, 8 tièdes** |
+
+Les deux leads chauds sont des appels d'offres publics ouverts, qui se traitent par une réponse écrite avant la date limite (16 et 18 décembre). Les huit tièdes sont des industriels en croissance (levée de fonds, rachat, nouvelle usine, plan d'embauches), dont deux dans la région Sud : Rhône Energies à Fos-sur-Mer et Eurodia à Pertuis.
+
+**Contrôle qualité.** Chaque lead retenu a été vérifié à la main sur des sources publiques. Ce contrôle a corrigé trois erreurs du système :
+
+- un **homonyme** : « Rhône Energies » avait été rattaché à une PME de maintenance de Villeurbanne, alors que l'article parle de la raffinerie de Fos-sur-Mer. L'extraction transmet désormais la ville au rapprochement ;
+- un **commissaire aux comptes** proposé comme décideur, faute de dirigeant personne physique. C'est désormais exclu par une règle et un test ;
+- trois entreprises **présidées par une holding** (Altho, Recyf, TRA-C), sans nom de personne. Le système remonte maintenant automatiquement à la holding pour trouver la personne qui la dirige.
+
+**Deux adaptations pour cette livraison**, faute de clés fonctionnelles :
+
+1. **Qualification par Claude en « mode relais ».** Je n'ai pas pu ajouter de crédit à l'API Anthropic. Le pipeline a donc écrit ses requêtes dans des fichiers (`python -m leadgen --relais`), et Claude les a traitées depuis une session Claude Code, **avec exactement les mêmes prompts et le même schéma de sortie** que l'API, validé par Pydantic. Avec une clé API, la même étape tourne seule, sans changement de code.
+2. **Coordonnées vérifiées à la main.** Sans crédit Dropcontact ou Lusha, le standard, le site et l'e-mail générique de chaque lead ont été relevés sur des sources publiques : site de l'entreprise, avis BOAMP, fiches d'exposant, registre. La source et la fiabilité de chaque numéro sont indiquées dans la colonne `fiabilite_coordonnees`. **Aucun e-mail nominatif n'a été deviné.**
+
+## 11. Temps passé
+
+| Étape | Temps |
+|---|---|
+| Analyse de l'offre Katalyx, choix de la cible et des signaux | environ 3 h |
+| Développement du pipeline, des prompts et des tests | environ 10 h |
+| Exécution réelle, mode relais, qualification, vérification manuelle des 10 leads et corrections | environ 4 h |
+| Rédaction de ce document | environ 1 h |
+| **Total** | **environ 18 h** |
+
+En régime de croisière, une relance prend 3 à 8 minutes de calcul, plus environ 20 minutes de vérification humaine des 10 leads avant les appels.
+
+## 12. Coûts
+
+| Poste | Cette livraison | En production (par lot de 10 leads) |
+|---|---|---|
+| Sources (France Travail, BOAMP, Recherche d'entreprises, Google Actualités, RSS) | 0 € | 0 € |
+| Claude (extraction et qualification d'environ 40 entreprises avec Opus 5.5) | 0 € (mode relais, inclus dans l'abonnement Claude) | environ 2 à 4 $ |
+| Enrichissement des contacts (Dropcontact) | 0 € (vérification manuelle) | environ 10 à 15 € (environ 1 € par contact trouvé) |
+| Hébergement (GitHub Actions, lancement chaque lundi) | 0 € | 0 € (offre gratuite) |
+| **Total** | **0 €** | **environ 15 à 20 € par lot, soit 1,5 à 2 € par lead** |
+
+## 13. Limites connues
+
+- Les offres d'emploi sont la source la plus chaude. **Pour cette livraison, la clé France Travail a été refusée par le serveur (`invalid_client`, application probablement pas encore activée).** Les leads reposent donc sur la presse et le BOAMP, d'où 8 tièdes sur 10. Avec cette source, le système vise surtout des recrutements de deviseurs, d'assistants ADV ou de chefs de projet IA, qui donnent des leads chauds. Une source en panne n'arrête plus le pipeline : elle est signalée et ignorée.
+- Le volume de presse d'une même journée est limité. Après cette livraison, il reste peu de candidats de qualité pour une deuxième relance immédiate ; une relance hebdomadaire, avec des signaux frais, produit de nouveaux leads.
+- Le dirigeant officiel n'est pas toujours la bonne personne à appeler dans une ETI ou une filiale de groupe (Fives Nordon, Hifi Filter). La colonne `fonction_a_appeler` le précise.
 - La presse ne donne souvent qu'un titre et un extrait. Claude qualifie avec prudence et le niveau de confiance le signale.
 - Le rapprochement par nom peut rater une entreprise à l'enseigne différente de sa raison sociale. Le système préfère alors l'abandonner plutôt que de livrer la mauvaise entreprise.
-- Les coordonnées directes dépendent d'un enrichisseur payant. Sans lui, le lead contient le nom du dirigeant, la fiche officielle et un lien de recherche LinkedIn.
+- Les coordonnées directes dépendent d'un enrichisseur payant. Sans lui, le lead contient le nom du dirigeant, le standard de l'entreprise, la fiche officielle et un lien de recherche LinkedIn. Pour un lead de cette livraison (Fives Nordon), aucun numéro public n'a été trouvé : il faut passer par le standard du groupe Fives.

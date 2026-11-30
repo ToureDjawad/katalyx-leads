@@ -68,6 +68,7 @@ class Entreprise:
     annee_ca: str | None = None
     dirigeants: list[Dirigeant] = field(default_factory=list)
     site_web: str | None = None
+    holding_siren: str | None = None   # président personne morale (holding), à suivre pour trouver une personne
 
     @property
     def lien_annuaire(self) -> str:
@@ -82,6 +83,9 @@ class Contact:
     email: str | None = None
     telephone: str | None = None
     linkedin: str | None = None
+    prenom: str = ""
+    nom: str = ""
+    note: str = ""                  # précisions sur la fiabilité des coordonnées (ex. « standard », « format déduit »)
 
 
 @dataclass
