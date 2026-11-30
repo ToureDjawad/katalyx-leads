@@ -126,6 +126,19 @@ Les deux leads chauds sont des appels d'offres publics ouverts, qui se traitent 
 1. **Qualification par Claude en « mode relais ».** Je n'ai pas pu ajouter de crédit à l'API Anthropic. Le pipeline a donc écrit ses requêtes dans des fichiers (`python -m leadgen --relais`), et Claude les a traitées depuis une session Claude Code, **avec exactement les mêmes prompts et le même schéma de sortie** que l'API, validé par Pydantic. Avec une clé API, la même étape tourne seule, sans changement de code.
 2. **Coordonnées vérifiées à la main.** Sans crédit Dropcontact ou Lusha, le standard, le site et l'e-mail générique de chaque lead ont été relevés sur des sources publiques : site de l'entreprise, avis BOAMP, fiches d'exposant, registre. La source et la fiabilité de chaque numéro sont indiquées dans la colonne `fiabilite_coordonnees`. **Aucun e-mail nominatif n'a été deviné.**
 
+**Bilan des champs demandés :**
+
+| Champ | Rempli | Remarque |
+|---|---|---|
+| Prénom, nom, poste | 7/10 avec un nom | Les deux acheteurs publics sont joignables par leur service des marchés ; Hifi Filter France ne publie pas le nom de son dirigeant (président : la holding suisse) |
+| Entreprise, site, secteur, taille, localisation | 10/10 | Pour Rhône Energies et Altho, la localisation est celle du site industriel, pas du siège parisien |
+| Téléphone | 10/10 | Standards de l'entreprise, avec leur source ; aucune ligne directe |
+| E-mail professionnel | 4/10 | Adresses génériques publiées (commercial@, contact@, marchés publics) ; aucun e-mail nominatif vérifiable sans enrichisseur |
+| LinkedIn | 7/10, en lien de recherche | Aucun profil n'a pu être confirmé par une source publique ; le lien ouvre la recherche nom + entreprise, à valider en un clic |
+| Signal et source, chaleur justifiée | 10/10 | |
+
+Avec un crédit Dropcontact, l'e-mail nominatif et le profil LinkedIn s'ajoutent automatiquement (environ 1 € par contact).
+
 ## 11. Temps passé
 
 | Étape | Temps |

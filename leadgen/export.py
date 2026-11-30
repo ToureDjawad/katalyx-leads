@@ -41,7 +41,7 @@ def ligne(rang: int, c: Candidat) -> dict:
         "site_web": e.site_web or "",
         "secteur": secteur(e.naf) or (e.naf or ""),
         "taille": taille,
-        "localisation": f"{e.ville} ({e.departement})" if e.ville else "",
+        "localisation": (ct.localisation if ct and ct.localisation else f"{e.ville} ({e.departement})" if e.ville else ""),
         "email": (ct.email if ct else "") or "",
         "telephone": (ct.telephone if ct else "") or "",
         "linkedin": (ct.linkedin if ct else "") or "",

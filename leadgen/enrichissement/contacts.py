@@ -128,7 +128,11 @@ def appliquer_verification(contact: Contact | None, entreprise: Entreprise, veri
         contact = Contact(nom_complet="", fonction="", source="")
     if verifie.get("prenom") or verifie.get("nom"):
         contact.prenom, contact.nom = verifie.get("prenom", ""), verifie.get("nom", "")
-        contact.nom_complet = f"{contact.prenom} {contact.nom}".strip()
+        nouveau_nom = f"{contact.prenom} {contact.nom}".strip()
+        if nouveau_nom != contact.nom_complet:
+            # Le lien de recherche LinkedIn doit viser la personne retenue, pas le dirigeant initial.
+            contact.linkedin = lien_linkedin(nouveau_nom, entreprise.nom) if contact.prenom else None
+        contact.nom_complet = nouveau_nom
     contact.fonction = verifie.get("poste") or contact.fonction
     for champ in ("email", "telephone", "linkedin"):
         if verifie.get(champ):
@@ -136,6 +140,7 @@ def appliquer_verification(contact: Contact | None, entreprise: Entreprise, veri
     if verifie.get("site_web"):
         entreprise.site_web = verifie["site_web"]
     contact.note = verifie.get("note", "")
+    contact.localisation = verifie.get("localisation", "")
     contact.source = verifie.get("source") or f"{contact.source} + vérification manuelle".strip(" +")
     return contact
 

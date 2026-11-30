@@ -144,3 +144,12 @@ def test_contact_verifie_prioritaire():
 
 def test_commissaire_aux_comptes_jamais_decideur():
     assert choisir_dirigeant([Dirigeant("SYLVIE", "MARTIN", "Commissaire aux comptes suppléant")]) is None
+
+
+def test_contact_verifie_met_a_jour_le_lien_linkedin_et_le_site():
+    from leadgen.enrichissement.contacts import trouver_contact
+    from leadgen.config import Secrets
+
+    verifies = {"123456789": {"prenom": "Marie", "nom": "Martin", "localisation": "Fos-sur-Mer (13), siège à Paris"}}
+    c = trouver_contact(None, Secrets(None, None, None, None, None), entreprise(), None, verifies)
+    assert "Marie+Martin" in c.linkedin and c.localisation.startswith("Fos")

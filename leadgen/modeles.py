@@ -85,6 +85,7 @@ class Contact:
     linkedin: str | None = None
     prenom: str = ""
     nom: str = ""
+    localisation: str = ""          # site opérationnel, si différent du siège social
     note: str = ""                  # précisions sur la fiabilité des coordonnées (ex. « standard », « format déduit »)
 
 
