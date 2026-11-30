@@ -133,7 +133,7 @@ Les deux leads chauds sont des appels d'offres publics ouverts, qui se traitent 
 | Prénom, nom, poste | 7/10 avec un nom | Les deux acheteurs publics sont joignables par leur service des marchés ; Hifi Filter France ne publie pas le nom de son dirigeant (président : la holding suisse) |
 | Entreprise, site, secteur, taille, localisation | 10/10 | Pour Rhône Energies et Altho, la localisation est celle du site industriel, pas du siège parisien |
 | Téléphone | 10/10 | Standards de l'entreprise, avec leur source ; aucune ligne directe |
-| E-mail professionnel | 4/10 | Adresses génériques publiées (commercial@, contact@, marchés publics) ; aucun e-mail nominatif vérifiable sans enrichisseur |
+| E-mail professionnel | 5/10 | Adresses publiées par les entreprises (commercial@, contact@, marchés publics, un contact commercial nominatif) ; pour deux autres, seul le format probable est connu et indiqué comme non vérifié ; aucun e-mail du décideur n'est vérifiable sans enrichisseur |
 | LinkedIn | 7/10, en lien de recherche | Aucun profil n'a pu être confirmé par une source publique ; le lien ouvre la recherche nom + entreprise, à valider en un clic |
 | Signal et source, chaleur justifiée | 10/10 | |
 
