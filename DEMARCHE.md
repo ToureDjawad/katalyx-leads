@@ -117,7 +117,7 @@ Les deux leads chauds sont des appels d'offres publics ouverts, qui se traitent 
 
 **Contrôle qualité.** Chaque lead retenu a été vérifié à la main sur des sources publiques. Ce contrôle a corrigé trois erreurs du système :
 
-- un **homonyme** : « Rhône Energies » avait été rattaché à une PME de maintenance de Villeurbanne, alors que l'article parle de la raffinerie de Fos-sur-Mer. L'extraction transmet désormais la ville au rapprochement ;
+- un **homonyme** : « Rhône Energies » avait été rattaché à une PME de maintenance de Villeurbanne, alors que l'article parle de la raffinerie de Fos-sur-Mer. Le rattachement a été corrigé à la main ; l'amélioration prévue est de départager les homonymes avec la ville et l'activité citées dans l'article ;
 - un **commissaire aux comptes** proposé comme décideur, faute de dirigeant personne physique. C'est désormais exclu par une règle et un test ;
 - trois entreprises **présidées par une holding** (Altho, Recyf, TRA-C), sans nom de personne. Le système remonte maintenant automatiquement à la holding pour trouver la personne qui la dirige.
 
